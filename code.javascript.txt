@@ -1,0 +1,77 @@
+// Dados dos produtos (simulados)
+const products = [
+    { id: 1, name: 'Maçã', price: 5.00, image: 'https://via.placeholder.com/150?text=Maca' },
+    { id: 2, name: 'Banana', price: 3.50, image: 'https://via.placeholder.com/150?text=Banana' },
+    { id: 3, name: 'Leite', price: 4.00, image: 'https://via.placeholder.com/150?text=Leite' },
+    { id: 4, name: 'Pão', price: 2.50, image: 'https://via.placeholder.com/150?text=Pao' }
+];
+
+let cart = [];
+let total = 0;
+
+// Renderizar produtos
+const productsContainer = document.getElementById('products');
+products.forEach(product => {
+    const productDiv = document.createElement('div');
+    productDiv.className = 'col-md-3 product';
+    productDiv.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" class="img-fluid">
+        <h5>${product.name}</h5>
+        <p>R$ ${product.price.toFixed(2)}</p>
+        <button class="btn btn-success add-to-cart" data-id="${product.id}">Adicionar ao Carrinho</button>
+    `;
+    productsContainer.appendChild(productDiv);
+});
+
+// Adicionar ao carrinho
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('add-to-cart')) {
+        const id = parseInt(e.target.dataset.id);
+        const product = products.find(p => p.id === id);
+        cart.push(product);
+        total += product.price;
+        updateCart();
+    }
+});
+
+// Atualizar carrinho
+function updateCart() {
+    const cartBtn = document.getElementById('cart-btn');
+    cartBtn.textContent = `Carrinho (${cart.length})`;
+    
+    const cartItems = document.getElementById('cart-items');
+    cartItems.innerHTML = '';
+    cart.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} - R$ ${item.price.toFixed(2)}`;
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Remover';
+        removeBtn.className = 'btn btn-danger btn-sm ms-2';
+        removeBtn.onclick = () => {
+            cart.splice(index, 1);
+            total -= item.price;
+            updateCart();
+        };
+        li.appendChild(removeBtn);
+        cartItems.appendChild(li);
+    });
+    document.getElementById('total').textContent = total.toFixed(2);
+}
+
+// Modal do carrinho
+const modal = document.getElementById('cart-modal');
+const cartBtn = document.getElementById('cart-btn');
+const closeBtn = document.querySelector('.close');
+
+cartBtn.onclick = () => modal.style.display = 'block';
+closeBtn.onclick = () => modal.style.display = 'none';
+window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+// Checkout (simulado)
+document.getElementById('checkout-btn').onclick = () => {
+    alert('Compra finalizada! (Simulação)');
+    cart = [];
+    total = 0;
+    updateCart();
+    modal.style.display = 'none';
+};
